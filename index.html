@@ -38,8 +38,8 @@ button[aria-pressed="true"]{background:var(--c,var(--accent));border-color:var(-
 .tag.t{background:color-mix(in srgb,var(--c3) 18%,var(--card));color:var(--ink)}
 .d1{--c:var(--c0)}.d2{--c:var(--c1)}.d3{--c:var(--c2)}.d4{--c:var(--c3)}.d5{--c:var(--c4)}.d6{--c:var(--c5)}
 h2{border-left:6px solid var(--h,var(--c0));padding-left:10px}
-#start{--h:var(--c0)}#check{--h:var(--c1)}#comp{--h:var(--c2)}#lib{--h:var(--c3)}#case{--h:var(--c4)}
-#start .grid>.card:nth-child(6n+1){--c:var(--c0)}#start .grid>.card:nth-child(6n+2){--c:var(--c1)}#start .grid>.card:nth-child(6n+3){--c:var(--c2)}#start .grid>.card:nth-child(6n+4){--c:var(--c3)}#start .grid>.card:nth-child(6n+5){--c:var(--c4)}#start .grid>.card:nth-child(6n+6){--c:var(--c5)}
+#start{--h:var(--c0)}#how{--h:var(--c5)}#check{--h:var(--c1)}#comp{--h:var(--c2)}#lib{--h:var(--c3)}#case{--h:var(--c4)}
+.grid>.card:nth-child(6n+1){--c:var(--c0)}.grid>.card:nth-child(6n+2){--c:var(--c1)}.grid>.card:nth-child(6n+3){--c:var(--c2)}.grid>.card:nth-child(6n+4){--c:var(--c3)}.grid>.card:nth-child(6n+5){--c:var(--c4)}.grid>.card:nth-child(6n+6){--c:var(--c5)}
 #focus{--c:var(--c0)}
 #case .card:nth-of-type(1){--c:var(--c4)}#case .card:nth-of-type(2){--c:var(--c1)}#case .card:nth-of-type(3){--c:var(--c3)}
 section{display:none;padding-bottom:50px}section.on{display:block}
@@ -76,6 +76,26 @@ section{display:none;padding-bottom:50px}section.on{display:block}
 <div id="plan"></div>
 <div class="row"><button id="copy">Copy my plan</button><button id="clear">Clear my ratings</button><span id="msg" class="mute"></span></div>
 <textarea id="out" hidden aria-label="Plan text"></textarea>
+</section>
+
+<section id="how">
+<h2>How the Library works</h2>
+<p>The Library helps you see where you stand with AI, decide what to do next and find something worth reading. It takes about ten minutes. You do not need an account, and nothing you enter is sent anywhere.</p>
+<div class="grid">
+<div class="card"><h3>1. Start: choose your role</h3><p>Pick Student, Teaching faculty, Clinical faculty, Module or curriculum lead, or AI lead. Your role sets a suggested level and the domains that matter most for you. These expectations are proposals and are open to change after consultation.</p></div>
+<div class="card"><h3>2. Self-check: rate yourself</h3><p>For each of the six domains, choose the highest level you could show evidence for. Faculty levels are Acquire, Deepen, Create and Lead. Student levels are Understand, Apply and Create. Hover over a level to see what it means. Your ratings stay in your own browser only, and you can clear them at any time.</p></div>
+<div class="card"><h3>3. Your next steps</h3><p>For each priority domain, the page shows the next level, a practical way to reach it and the evidence that would show you have. You can copy the plan as text and bring it to a development conversation.</p></div>
+<div class="card"><h3>4. Competencies</h3><p>This tab shows every level in every domain, with how to get there for each. Use it to look ahead or to plan for a team.</p></div>
+<div class="card"><h3>5. Library</h3><p>It holds 37 papers and guides from our research project. Search by title, author or topic, or filter by theme and domain. Summaries are written in our own words from abstracts and conclusions, so please check the original before citing.</p></div>
+<div class="card"><h3>6. Case study</h3><p>A published example of what happens after AI workshops, with a note on how far the findings can be trusted.</p></div>
+</div>
+<h2>Please read this first</h2>
+<div class="card" style="--c:var(--c3)"><ul>
+<li>The faculty competencies are a draft for consultation, not approved IMU policy.</li>
+<li>The student levels and the "how to get there" steps are new proposals that have not been validated.</li>
+<li>A self-rating is a starting point. It is not an assessment or an award of competence.</li></ul></div>
+<h2>Your feedback</h2>
+<div class="card" style="--c:var(--c4)"><p>We would value your view on three questions.</p><ul><li>Are the competencies right for faculty and for students?</li><li>Are the next steps realistic?</li><li>What is missing or should be removed?</li></ul></div>
 </section>
 
 <section id="comp">
@@ -202,7 +222,7 @@ let role=store.get("aicl-role")||"Teaching faculty"; if(!ROLES[role])role="Teach
 let rating=store.get("aicl-rating")||{f:[0,0,0,0,0,0],s:[0,0,0,0,0,0]};
 let dom=0;
 const isS=()=>!!ROLES[role].s, data=()=>isS()?S:F, levels=()=>isS()?SL:FL, key=()=>isS()?"s":"f";
-const TABS=[["start","Start"],["check","Self-check"],["comp","Competencies"],["lib","Library"],["case","Case study"]];
+const TABS=[["start","Start"],["how","How it works"],["check","Self-check"],["comp","Competencies"],["lib","Library"],["case","Case study"]];
 function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
 [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id))}
 TABS.forEach(([id,n])=>{const b=el("button",n);b.dataset.id=id;b.style.setProperty("--c","var(--c"+TABS.findIndex(t=>t[0]===id)+")");b.onclick=()=>{show(id);history.replaceState(null,"","#"+id);scrollTo(0,0)};$("tabs").append(b)});
