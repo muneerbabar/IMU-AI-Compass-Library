@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMU AI Compass Library</title>
+<meta name="claude:search" content="A prototype AI competency guide and reading library for health professions faculty and students. Readers pick a role, rate themselves across six domains, get suggested next steps, and search annotated papers. It works like a searchable resource vault with a self-assessment.">
+<style>
+:root{--c0:#0f766e;--c1:#7c3aed;--c2:#e11d48;--c3:#b45309;--c4:#2563eb;--c5:#15803d;--on:#fff;--bg:#f6f7f4;--card:#fff;--ink:#14212b;--mute:#56656f;--line:#dbe0dc;--accent:#0b6e66;--soft:#e2f1ee;--warn:#8a5a00;--warnbg:#fff4d9}
+@media (prefers-color-scheme:dark){:root{--c0:#2dd4bf;--c1:#a78bfa;--c2:#fb7185;--c3:#fbbf24;--c4:#60a5fa;--c5:#4ade80;--on:#0f161a;--bg:#0f161a;--card:#18232a;--ink:#e8eef0;--mute:#9fb0b8;--line:#2c3b44;--accent:#4fc3b5;--soft:#17353a;--warn:#f0c766;--warnbg:#3a2f12}}
+:root[data-theme="dark"]{--c0:#2dd4bf;--c1:#a78bfa;--c2:#fb7185;--c3:#fbbf24;--c4:#60a5fa;--c5:#4ade80;--on:#0f161a;--bg:#0f161a;--card:#18232a;--ink:#e8eef0;--mute:#9fb0b8;--line:#2c3b44;--accent:#4fc3b5;--soft:#17353a;--warn:#f0c766;--warnbg:#3a2f12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main,header .in{max-width:1000px;margin:0 auto;padding:0 18px}
+header{padding:28px 0 0}h1{margin:0 0 4px;font-size:1.9rem;line-height:1.2}h2{font-size:1.3rem;margin:26px 0 8px}h3{font-size:1.05rem;margin:0 0 4px}
+p{margin:6px 0 10px}a{color:var(--accent)}.mute{color:var(--mute);font-size:.9rem}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:.88rem}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5;margin-top:12px}
+nav div{max-width:1000px;margin:0 auto;padding:8px 18px;display:flex;gap:6px;overflow-x:auto}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.grid .card{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tag{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 8px;font-size:.78rem;margin:2px 4px 2px 0}
+input[type=search],select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
+input[type=search]{flex:1;min-width:200px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border-top:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{width:110px}
+ol,ul{margin:6px 0;padding-left:20px}
+textarea{width:100%;min-height:220px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.45 ui-monospace,Menlo,monospace}
+header{background:linear-gradient(120deg,#0f766e,#2563eb 55%,#7c3aed);color:#fff;padding:26px 0 20px}
+header h1{color:#fff}header p{color:#f2f6ff}header .note{background:#fff4d9;color:#6b4500}
+nav{margin-top:0;box-shadow:0 2px 0 var(--c0)}
+nav button{border:2px solid var(--c);color:var(--c);font-weight:600}
+button{border-color:color-mix(in srgb,var(--c,var(--line)) 60%,var(--line))}
+button[aria-pressed="true"]{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:var(--on)}
+.card{border-top:4px solid var(--c,var(--line));background:color-mix(in srgb,var(--c,var(--card)) 8%,var(--card))}
+.card h3{color:var(--c,var(--ink))}
+.card th{color:var(--c,var(--ink))}
+.tag.d{background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c);font-weight:600}
+.tag.t{background:color-mix(in srgb,var(--c3) 18%,var(--card));color:var(--ink)}
+.d1{--c:var(--c0)}.d2{--c:var(--c1)}.d3{--c:var(--c2)}.d4{--c:var(--c3)}.d5{--c:var(--c4)}.d6{--c:var(--c5)}
+h2{border-left:6px solid var(--h,var(--c0));padding-left:10px}
+#start{--h:var(--c0)}#check{--h:var(--c1)}#comp{--h:var(--c2)}#lib{--h:var(--c3)}#case{--h:var(--c4)}
+#start .grid>.card:nth-child(6n+1){--c:var(--c0)}#start .grid>.card:nth-child(6n+2){--c:var(--c1)}#start .grid>.card:nth-child(6n+3){--c:var(--c2)}#start .grid>.card:nth-child(6n+4){--c:var(--c3)}#start .grid>.card:nth-child(6n+5){--c:var(--c4)}#start .grid>.card:nth-child(6n+6){--c:var(--c5)}
+#focus{--c:var(--c0)}
+#case .card:nth-of-type(1){--c:var(--c4)}#case .card:nth-of-type(2){--c:var(--c1)}#case .card:nth-of-type(3){--c:var(--c3)}
+section{display:none;padding-bottom:50px}section.on{display:block}
+@media(max-width:560px){tr,td,th{display:block;width:auto}td{border:0;padding-top:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="in">
+<h1>IMU AI Compass Library</h1>
+<p>Find where you stand with AI, what to do next, and what to read. For faculty and students.</p>
+<p class="note"><strong>Working prototype.</strong> The faculty competencies are a draft for consultation, not approved IMU policy. The student competencies and the "how to get there" steps are new proposals that have not been validated.</p>
+</div></header>
+<nav aria-label="Sections"><div id="tabs"></div></nav>
+<main>
+<section id="start">
+<h2>Who are you?</h2>
+<div class="row" id="who"></div>
+<div id="focus" class="card"></div>
+<h2>Six habits for anyone using AI now</h2>
+<div class="grid">
+<div class="card"><h3>Verify</h3><p>Fluent text can be wrong. Open the source and confirm every fact and reference.</p></div>
+<div class="card"><h3>Think first</h3><p>Write your own answer or reading before you ask AI, then compare. This protects the skill you are building.</p></div>
+<div class="card"><h3>Protect data</h3><p>Keep identifiable patient and student details out of tools unless the use is lawful, approved and consented where required.</p></div>
+<div class="card"><h3>Declare</h3><p>Say what you used AI for. Follow the rules for the assignment, journal or clinic.</p></div>
+<div class="card"><h3>Stay accountable</h3><p>The person who signs, teaches or treats answers for the result.</p></div>
+<div class="card"><h3>Re-check</h3><p>Tools change quickly. Test them again on your own tasks before relying on them.</p></div>
+</div>
+</section>
+
+<section id="check">
+<h2>Self-check and next steps</h2>
+<p class="mute">Pick the highest level you could show evidence for in each domain. Your choices are saved only in this browser. Self-rating is a starting point, not an award of competence.</p>
+<div id="rate"></div>
+<h2>Your next steps</h2>
+<div id="plan"></div>
+<div class="row"><button id="copy">Copy my plan</button><button id="clear">Clear my ratings</button><span id="msg" class="mute"></span></div>
+<textarea id="out" hidden aria-label="Plan text"></textarea>
+</section>
+
+<section id="comp">
+<h2>Competencies and how to achieve them</h2>
+<div class="row" id="dom"></div>
+<div id="detail"></div>
+</section>
+
+<section id="lib">
+<h2>Library</h2>
+<p class="mute">Papers and guides held in the project. Summaries are written in our own words from the opening and concluding passages, so check the original before citing.</p>
+<div class="row"><input type="search" id="q" placeholder="Search title, author or topic" aria-label="Search the library">
+<select id="th" aria-label="Theme"></select><select id="dm" aria-label="Domain"></select></div>
+<p class="mute" id="count"></p>
+<div class="grid" id="list"></div>
+</section>
+
+<section id="case">
+<h2>A published case study</h2>
+<div class="card">
+<h3>Do AI workshops change what educators do?</h3>
+<p>Aftab and colleagues (2026) followed health professions educators in Pakistan three months after a series of five AI workshops. Of 56 respondents, 85% had used at least one AI tool or technique, 75% had created or changed a lesson plan, assessment or activity, and 77% had shared learning with colleagues.</p>
+<p><strong>Read with care:</strong> the results are self-reported, there was no baseline, and no follow-up response rate was stated.</p>
+<p><strong>What IMU could take from it:</strong> follow up at three months and ask for artefacts, such as a redesigned assessment, as proof of transfer.</p>
+<p><a href="https://doi.org/10.2147/AMEP.S580674" target="_blank" rel="noopener">Advances in Medical Education and Practice, 17:580674</a></p>
+</div>
+<div class="card">
+<h3>The wider evidence</h3>
+<p>Woods and colleagues (2026) reviewed 27 training studies for healthcare workers. Studies measured reaction (19), learning (21) and behaviour (2), and none measured results such as patient or organisational benefit. Plan behaviour follow-up from the start.</p>
+<p><a href="https://doi.org/10.1186/s12909-026-08969-3" target="_blank" rel="noopener">BMC Medical Education, 26:549</a></p>
+</div>
+<div class="card">
+<h3>Illustrative example (hypothetical)</h3>
+<p>This student is invented. A Year 3 dental student records her own radiograph findings, then asks an approved AI tool for its reading. She notes two differences, checks them against her textbook and supervisor, and writes down which view she accepts and why.</p>
+</div>
+</section>
+</main>
+<script>
+const DOMS=["Foundations","Ethics, law and integrity","Clinical interactions","Learning and pedagogy","Evaluation and assessment","Systems and workflow"];
+const FL=["Acquire","Deepen","Create","Lead"],SL=["Understand","Apply","Create"];
+/* faculty: [can do, evidence, how to get there] */
+const F=[
+[["Explain AI, machine learning and generative AI in plain language; name failures such as fabricated content and bias; write clear prompts in approved tools","Short knowledge check; prompt task","Attend the AI Foundations workshop. Ask one approved tool about a topic you know well and log every error you find."],
+["Explain how training data and its limits shape outputs; select tools by task; use iterative, source-grounded prompting","Annotated prompt log with verification notes","Take the advanced prompting session. Run one real task with and without your own source documents and compare."],
+["Configure and test a bounded AI tool, such as a custom teaching assistant; document its limits","Working prototype with test record","Build an IMU Gem for one module. Write 20 test questions, including ones it should refuse, and record results."],
+["Anticipate emerging capabilities and advise on readiness; build AI literacy across schools","Horizon briefing; development programme delivered","Write a short termly briefing for your school and co-run the foundations programme."]],
+[["State the rules on privacy, consent, authorship, disclosure and intellectual property; declare own AI use","Scenario quiz; disclosure statements","Read AMEE Guide 158 and the MMC guideline. Add an AI disclosure line to your next teaching or research output."],
+["Identify bias and equity risks; set AI use rules for each assignment; supervise AI-assisted research for integrity and data protection","Module AI use statement; supervision record","Write an AI use statement for one assignment and discuss it with students. Agree AI use at the start of each supervision."],
+["Lead ethical case discussions; design safeguards and a risk assessment for a new AI use","Case library; completed risk assessment","Turn three real dilemmas into cases, with details removed. Risk assess one new use before piloting it."],
+["Draft and review institutional policy; handle incidents; contribute to national or professional guidance","Policy documents; committee contributions","Join a policy or integrity group and help design the incident review process."]],
+[["Describe AI uses and limits in your own profession; explain that the clinician stays accountable","Knowledge check","List the AI features already in your clinic or field and one way each could fail."],
+["Appraise an AI recommendation against clinical findings; override it with reasons; explain its use to a patient and obtain consent; coach learners to reason before consulting AI","Case-based discussion; observed encounter","In chairside or bedside teaching, have learners commit to a reading first, then justify accepting or rejecting the AI suggestion."],
+["Design clinical teaching that includes flawed AI output; assess learners' oversight and communication","Simulation or OSCE station with blueprint","Build one station containing a plausible AI error and pilot it with peers before students."],
+["Set clinical AI standards for teaching clinics; monitor safety, adverse events and skill loss","Clinical AI protocol; audit report","Add AI use to the clinical audit cycle, including checks on unaided performance."]],
+[["Use AI to draft lesson materials and cases, then check them; reflect on own learning needs","Checked lesson resource; development plan","Draft one case with AI, correct it line by line and note what you changed."],
+["Align AI use to learning outcomes; redesign activities so students still reason; teach students to verify output","Redesigned session; peer observation","Take the assignment redesign session. Add an attempt-first step and a verification step to one PBL or small group activity."],
+["Design and evaluate AI-enabled learning across a module; map AI competencies into the curriculum; mentor colleagues","Evaluated module redesign; curriculum map","Redesign one module over a semester, collect student work and feedback, and mentor one colleague."],
+["Set programme-wide AI learning outcomes and progression; lead educational scholarship","Curriculum framework; publications or grants","Lead a curriculum mapping across years and turn the evaluation into a scholarly study."]],
+[["Verify facts and references in AI output; recognise that AI text detection is unreliable as sole proof of misconduct","Annotated verification of one output","Check every reference in one AI answer against the database or DOI."],
+["Appraise outputs and tools with explicit criteria; redesign assessments; quality assure AI-drafted items and feedback","Quality checklist; redesigned assessment","Read AMEE Guide 178. Apply the workshop quality template to a set of AI-drafted items."],
+["Evaluate a tool's accuracy, bias and learning effect locally; build programmatic assessment from several sources of evidence","Local evaluation report","Compare the tool with expert judgement on a local sample and report where it fails."],
+["Set standards for approving AI tools and for AI in high-stakes assessment; evaluate programme impact","Institutional criteria; impact evaluation","Draft approval criteria and plan behaviour-level follow-up for faculty training."]],
+[["Use institutionally approved platforms for routine tasks; know where human contact must stay","Task demonstration","Do the Google Workspace orientation and move one routine task onto an approved platform."],
+["Map one workflow, add AI with a human check, and compare time and quality before and after","Workflow map with before and after data","Time one task for two weeks, add AI with a named checker, then time and rate it again."],
+["Redesign a department or programme workflow with staff and students; plan for tool failure","Improvement project report","Run an improvement project with users involved and a fallback for when the tool is down."],
+["Shape AI strategy, procurement, governance and resourcing; broker work across disciplines","Strategy or governance papers","Contribute to strategy and procurement decisions using local evaluation evidence."]]];
+/* students: [can do, evidence, how to get there] */
+const S=[
+[["Describe in plain words what generative AI does and why it can invent facts","Short quiz","Ask a tool about a topic you have just studied and mark what is wrong or missing."],["Choose a suitable tool for a study task and give it your own sources","Annotated prompt log","Make practice questions from your lecture notes and check each answer against the notes."],["Build a simple study aid and explain its limits","Demonstration with test notes","With a peer, set up a revision assistant and record where it fails."]],
+[["State the assignment, privacy and disclosure rules","Scenario quiz","Read the AI statement for each assignment and ask if there is none."],["Use AI within the rules, declare it, and spot bias","Disclosure statement; reflection","Keep a note of what you asked, what you used and what you changed."],["Help peers reason through AI integrity dilemmas","Peer-led case","Prepare one realistic dilemma for a small group discussion."]],
+[["Explain that AI supports, and does not replace, clinical judgement","Knowledge check","Ask supervisors which AI tools are used in clinic and who checks them."],["Commit to your own reading, then compare it with AI and justify your decision","Case-based discussion","Practise on teaching images or cases with no patient identifiers."],["Explain an AI-supported finding to a simulated patient, including uncertainty","Observed simulated encounter","Rehearse with a peer, then ask for feedback on clarity and honesty."]],
+[["Tell apart using AI to learn from using AI to avoid learning","Learning plan","Before using AI, decide which part of the task you must be able to do alone."],["Use AI for feedback and practice while still attempting first","Reflective account with drafts","Write first, then ask for critique. Test yourself later without AI."],["Design your own AI-supported learning routine and review whether it works","Evaluated study plan","Compare your unaided performance before and after a month."]],
+[["Check facts and references before using them","Verified output","Open every source. If you cannot find it, do not cite it."],["Judge an AI answer with explicit criteria","Appraisal worksheet","Score two answers for accuracy, evidence, bias and fit to the patient or question."],["Test a tool systematically and report its errors","Short evaluation report","Join a supervised project comparing tool output with expert judgement."]],
+[["Know which platforms are approved for study and placement","Task demonstration","Use the university account for university work."],["Use AI in a study or project workflow with a human check","Simple workflow map","Map one group project and name who verifies each AI step."],["Contribute to improving how AI is used on your programme","Feedback or proposal","Join a student feedback group and bring one tested suggestion."]]];
+const ROLES={"Student":{s:1,t:2,d:[0,1,3,4],x:"Start with Foundations, Integrity, Learning and Evaluation. Add Clinical interactions before you see patients."},
+"Teaching faculty":{t:2,d:[0,1,3,4],x:"Aim for Deepen in Foundations, Ethics, Learning and Evaluation, with at least Acquire in the other two."},
+"Clinical faculty":{t:2,d:[0,1,2,3,4],x:"Aim for Deepen in five domains, including Clinical interactions, with at least Acquire in Systems."},
+"Module or curriculum lead":{t:3,d:[0,1,3,4],x:"Aim for Create in the domains your module depends on, with Deepen elsewhere."},
+"AI lead":{t:4,d:[0,1,3,4,5],x:"Aim for Lead in the areas where you shape policy or strategy."}};
+const THEMES=["Competency frameworks","AI literacy and assessment of it","Training and curriculum","Academic and research integrity","Ethics and governance","Assessment and teaching","Publishing and detection"];
+/* [title, authors, venue, year, doi, theme, domains(1-6), summary] */
+const P=[
+["Synthesising generative AI competency domains for medical education faculty","Meyers and Miller","The Clinical Teacher","2026","10.1111/tct.70532",0,[1,2,3,4,5,6],"Narrative review of 24 articles that yields six faculty domains. It is the backbone of the faculty draft."],
+["Role-differentiated AI competencies and curriculum implications","Park, Han and colleagues","JMIR Medical Education","2026","10.2196/97608",0,[1,3,6],"Interviews with 13 experts separate the needs of AI users, developers and leaders. Offered as a starting hypothesis."],
+["AI in medical education curriculum: an e-Delphi study for competencies","Çalışkan, Demir and Karaca","PLOS ONE","2022","10.1371/journal.pone.0271872",0,[1,3],"Expert consensus list of competencies medical graduates need to be ready for AI."],
+["Assessing AI awareness and identifying essential competencies","Moldt and colleagues","JMIR Medical Education","2024","10.2196/58355",0,[1,3,4],"Stakeholder views on what medical curricula should cover about AI."],
+["AI in the health sector: key skills for future health professionals","Gazquez-Garcia and colleagues","JMIR Medical Education","2025","10.2196/58161",0,[1,3,5],"Systematic review that finds few focused competency studies. The project holds both the preprint and the published version."],
+["AI literacy among health-care professionals: reported competency needs","Herpertz and colleagues","The Lancet Digital Health","2026","",0,[1,2,3,5],"Systematic review of 70 papers. AI fundamentals, ethical reasoning and knowledge of tools were the most common domains."],
+["AI and algorithmic literacy among health workers","Iyamu and colleagues","Frontiers in Public Health","2026","10.3389/fpubh.2026.1802392",1,[1,5],"Scoping review viewing AI literacy through a digital health literacy lens."],
+["AI literacy among healthcare professionals and students","Kimiafar and colleagues","Frontiers in Health Informatics","2023","10.30699/fhi.v12i0.524",1,[1],"Systematic review reporting often low literacy and support for training."],
+["Developing AI literacy in healthcare education: the assessment gap","Ang","Discover Education","2025","10.1007/s44217-025-00812-z",1,[1,5],"Perspective arguing that healthcare-specific, validated measures are still missing."],
+["Assessment instruments for AI literacy in healthcare professionals","Mies-Padilla and colleagues","Information","2026","10.3390/info17090914",1,[1,5],"Scoping review of 39 studies. Measurement is fragmented and often relies on unvalidated tools."],
+["An AI literacy questionnaire for health professions students","Li and colleagues","BMC Medical Education (article in press)","2026","10.1186/s12909-026-10613-z",1,[1,2,5],"A 33 item scale with validity evidence, better suited to group than advanced individual assessment."],
+["AI literacy and readiness in future health care professionals","Catan-Inan","Croatian Medical Journal","2026","10.3325/cmj.2026.67.4",1,[1,4],"Survey of 443 medical and nursing students linking AI literacy with readiness."],
+["Effectiveness of AI education and training for healthcare workers","Woods and colleagues","BMC Medical Education","2026","10.1186/s12909-026-08969-3",2,[1,4,5],"Review of 27 studies. Programmes help, but are often short and rarely deep."],
+["AI education programs for health care professionals","Charow and colleagues","JMIR Medical Education","2021","10.2196/31043",2,[1,4,6],"Scoping review calling for competency-based, multidisciplinary curriculum redesign."],
+["Development of AI competencies within the medical curriculum","Morales-Cevallos and colleagues","Frontiers in Medicine","2026","10.3389/fmed.2026.1899639",2,[1,4],"Systematic review favouring integrated, longitudinal and active learning models."],
+["Comprehensive educators' guide for AI in health professions education","Pillay","White paper","","",2,[1,2,4,5],"Broad guide to competencies, ethics, teaching strategies and assessment."],
+["Teaching caries detection with a low-resource active learning intervention","Boaro and colleagues","Journal of Dental Education","2026","",5,[4],"Not an AI study. A discussion-based PBL workshop improved caries detection, a useful reminder that core skills come first."],
+["Ethical use of AI in health professions education (AMEE Guide 158)","Masters","Medical Teacher","2023","10.1080/0142159X.2023.2186203",4,[2],"Explains privacy, consent, ownership, bias, transparency and related duties for educators."],
+["AI in health professions education assessment (AMEE Guide 178)","Masters and colleagues","Medical Teacher","2025","10.1080/0142159X.2024.2445037",5,[5],"Guide to using AI across assessment and the cautions involved."],
+["Health CARE-AI: principles for responsible AI","Sonnenberg and colleagues","JMIR Medical Education","2026","10.2196/91626",4,[2,6],"Delphi consensus giving a preamble and ten principles for education, research and care."],
+["Guideline on the ethical use of AI in medical practice, version 1/2025","Malaysian Medical Council","MMC","2025","",4,[2,3],"National guidance for registered medical practitioners. Other professions should check their own councils."],
+["Protecting scientific integrity in an age of generative AI","Blau and colleagues","PNAS","2024","",3,[2],"Expert panel editorial on keeping accountability, transparency and human responsibility in science."],
+["Gen AI and research integrity: where to now?","Vasconcelos and Marušić","EMBO Reports","2025","10.1038/s44319-025-00424-6",3,[2],"Considers how generative AI challenges established definitions of research integrity."],
+["AI, generative AI and research integrity: a hybrid systematic review","Arar and colleagues","Smart Learning Environments","2025","10.1186/s40561-025-00403-3",3,[2,5],"Finds adoption moving faster than institutional and journal ethics rules."],
+["Research integrity in the era of AI: challenges and responses","Chen and colleagues","Medicine","2024","10.1097/MD.0000000000038811",3,[2],"Narrative review recommending clear guidelines and mandatory training."],
+["The use of AI in scientific research with integrity and ethics","Limongi","Future Studies Research Journal","2024","10.24023/FutureJournal/21755825/2024.v16i1.845",3,[2],"Discusses bias, transparency, accountability and authorship."],
+["Balancing innovation and integrity in research and scientific writing","BaHammam","Nature and Science of Sleep","2023","10.2147/NSS.S455765",6,[2],"Editorial on responsible AI use in writing and publishing."],
+["Impact of generative AI on research integrity in scholarly publishing","Chauhan and Currie","The American Journal of Pathology","2024","10.1016/j.ajpath.2024.10.001",6,[2],"Guest editorial on fabrication and publication ethics risks."],
+["AI in peer review: enhancing efficiency while preserving integrity","Doskaliuk and colleagues","Journal of Korean Medical Science","2025","10.3346/jkms.2025.40.e92",6,[2,5],"Review of where AI can assist editors and reviewers, and where oversight is needed."],
+["Academic integrity and AI: is ChatGPT hype, hero or heresy?","Currie","Seminars in Nuclear Medicine","2023","10.1053/j.semnuclmed.2023.04.008",3,[2,5],"Highlights errors and fabrication as risks, alongside useful applications."],
+["Reassessing academic integrity in the age of AI","Balalle and Pannilage","Social Sciences & Humanities Open","2025","10.1016/j.ssaho.2025.101299",3,[2,5],"Systematic review of 25 studies urging balance and a culture of integrity."],
+["AI in higher education: growing academic integrity and ethical concerns","Khatri and Karki","Nepalese Journal of Development and Rural Studies","2023","10.3126/njdrs.v20i01.64134",3,[2],"Literature review weighing benefits against plagiarism and loss of critical thinking."],
+["Impact of AI in promoting academic integrity in education","Rodríguez Chávez and colleagues","Journal of Namibian Studies","2023","",3,[2],"Short review of the link between AI and academic honesty in higher education."],
+["An analysis of published research on academic integrity","Fielden and Joyce","International Journal for Educational Integrity","2008","",3,[2],"Analysis of 125 Australasian papers. Background that predates generative AI."],
+["AI meets AI: mitigating AI-assisted cheating in computing education","Xie, Wu and Chakravarty","ACM SIGITE","2023","10.1145/3585059.3611449",6,[2,5],"Surveys counter-cheating strategies and notes that their effectiveness needs testing."],
+["Survey on AI-generated plagiarism detection","Pudasaini and colleagues","Journal of Academic Ethics","2024","10.1007/s10805-024-09576-x",6,[2,5],"Reviews detection datasets, tools and evasion, and the gaps that remain."],
+["A comprehensive survey on methods for image integrity","Capasso, Cattaneo and De Marsico","ACM Computing Surveys","2024","10.1145/3633203",6,[2,5],"Image forgery and detection methods. No single method covers every case."]
+];
+const $=id=>document.getElementById(id), el=(t,h,c)=>{const e=document.createElement(t);if(h!=null)e.innerHTML=h;if(c)e.className=c;return e};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let role=store.get("aicl-role")||"Teaching faculty"; if(!ROLES[role])role="Teaching faculty";
+let rating=store.get("aicl-rating")||{f:[0,0,0,0,0,0],s:[0,0,0,0,0,0]};
+let dom=0;
+const isS=()=>!!ROLES[role].s, data=()=>isS()?S:F, levels=()=>isS()?SL:FL, key=()=>isS()?"s":"f";
+const TABS=[["start","Start"],["check","Self-check"],["comp","Competencies"],["lib","Library"],["case","Case study"]];
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
+[...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id))}
+TABS.forEach(([id,n])=>{const b=el("button",n);b.dataset.id=id;b.style.setProperty("--c","var(--c"+TABS.findIndex(t=>t[0]===id)+")");b.onclick=()=>{show(id);history.replaceState(null,"","#"+id);scrollTo(0,0)};$("tabs").append(b)});
+function btns(box,names,cur,fn,col){box.innerHTML="";names.forEach((n,i)=>{const b=el("button",n);b.setAttribute("aria-pressed",i===cur);if(col)b.style.setProperty("--c",col(i));b.onclick=()=>fn(i);box.append(b)})}
+function renderStart(){const names=Object.keys(ROLES);
+btns($("who"),names,names.indexOf(role),i=>{role=names[i];store.set("aicl-role",role);renderAll()},i=>"var(--c"+i+")");
+const r=ROLES[role];$("focus").innerHTML="<h3>Suggested focus: "+role+"</h3><p>"+r.x+"</p><p>"+r.d.map(i=>'<span class="tag d d'+(i+1)+'">'+DOMS[i]+"</span>").join("")+'</p><p class="mute">Proposed expectation, open to change after consultation.</p><button id="go">Start the self-check</button>';
+$("go").onclick=()=>{show("check");scrollTo(0,0)}}
+function renderCheck(){const box=$("rate");box.innerHTML="";const L=levels();
+DOMS.forEach((d,i)=>{const c=el("div",null,"card");c.style.setProperty("--c","var(--c"+i+")");c.append(el("h3",d));const row=el("div",null,"row");
+["Not yet",...L].forEach((n,v)=>{const b=el("button",n);b.title=v?data()[i][v-1][0]:"No evidence yet";b.setAttribute("aria-pressed",rating[key()][i]===v);
+b.onclick=()=>{rating[key()][i]=v;store.set("aicl-rating",rating);renderCheck()};row.append(b)});
+c.append(row);const v=rating[key()][i];c.append(el("div",v?"You can: "+data()[i][v-1][0]:"Choose a level to see what it means.","mute"));box.append(c)});renderPlan()}
+function planItems(){const r=ROLES[role],L=levels(),D=data();return r.d.map(i=>{const v=rating[key()][i],target=Math.min(r.t,L.length);
+if(v>=target)return{i,done:1};return{i,next:v,target}})}
+function renderPlan(){const p=$("plan"),L=levels(),D=data();p.innerHTML="";
+planItems().forEach(x=>{const c=el("div",null,"card");c.style.setProperty("--c","var(--c"+x.i+")");
+if(x.done)c.innerHTML="<h3>"+DOMS[x.i]+"</h3><p>You are at or above the suggested level. Keep your evidence current and help a peer.</p>";
+else{const [can,ev,how]=D[x.i][x.next];c.innerHTML="<h3>"+DOMS[x.i]+": next is "+L[x.next]+'</h3><p>'+how+'</p><p class="mute">Show it with: '+ev+"</p>"}p.append(c)});$("out").hidden=true;$("msg").textContent=""}
+$("copy").onclick=()=>{const L=levels(),D=data();const t="My AI development plan ("+role+")\n\n"+planItems().map(x=>x.done?DOMS[x.i]+": at suggested level":DOMS[x.i]+" (next: "+L[x.next]+")\n  Do: "+D[x.i][x.next][2]+"\n  Evidence: "+D[x.i][x.next][1]).join("\n\n");
+const fallback=()=>{$("out").hidden=false;$("out").value=t;$("out").select();$("msg").textContent="Select and copy the text below."};
+try{navigator.clipboard.writeText(t).then(()=>$("msg").textContent="Copied.",fallback)}catch(e){fallback()}};
+$("clear").onclick=()=>{rating[key()]=[0,0,0,0,0,0];store.set("aicl-rating",rating);renderCheck()};
+function renderComp(){btns($("dom"),DOMS,dom,i=>{dom=i;renderComp()},i=>"var(--c"+i+")");const L=levels();
+let h='<div class="card" style="--c:var(--c'+dom+')"><h3>'+DOMS[dom]+" ("+(isS()?"student, new proposal":"faculty draft")+')</h3><table>'+data()[dom].map((r,v)=>"<tr><th>"+(v+1)+". "+L[v]+"</th><td><strong>"+r[0]+'</strong><br><span class="mute">Evidence: '+r[1]+"</span><br>How to get there: "+r[2]+"</td></tr>").join("")+"</table></div>";
+h+='<p class="mute">'+(isS()?"Student levels borrow the Understand, Apply, Create progression of the UNESCO AI competency framework for students; the statements are ours. ":"Domains follow Meyers and Miller (2026); the levels and statements are a proposed IMU adaptation. ")+"Change role on the Start tab.</p>";
+$("detail").innerHTML=h;const b=el("button","Read about this domain");b.onclick=()=>{$("dm").value=String(dom+1);$("th").value="";$("q").value="";renderLib();show("lib");scrollTo(0,0)};$("detail").append(b)}
+$("th").append(new Option("All themes",""));[...new Set(P.map(p=>p[5]))].sort().forEach(i=>$("th").append(new Option(THEMES[i],i)));
+$("dm").append(new Option("All domains",""));DOMS.forEach((d,i)=>$("dm").append(new Option(d,i+1)));
+const fold=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function renderLib(){const q=fold($("q").value.trim()),t=$("th").value,d=$("dm").value,l=$("list");l.innerHTML="";
+const hit=P.filter(p=>(!q||fold(p[0]+" "+p[1]+" "+p[2]+" "+p[7]+" "+THEMES[p[5]]).includes(q))&&(t===""||p[5]==t)&&(d===""||p[6].includes(+d)));
+hit.sort((a,b)=>(b[3]||0)-(a[3]||0)).forEach(p=>{const dc=(p[6][0]||1)-1,link=p[4]?"https://doi.org/"+p[4]:"https://scholar.google.com/scholar?q="+encodeURIComponent(p[0]+" "+p[1]);
+const art=el("article",'<h3>'+p[0]+'</h3><div class="mute">'+p[1]+". "+p[2]+(p[3]?", "+p[3]:"")+"</div><p>"+p[7]+'</p><div><span class="tag t">'+THEMES[p[5]]+"</span>"+p[6].map(i=>'<span class="tag d d'+i+'">D'+i+"</span>").join("")+'</div><a href="'+link+'" target="_blank" rel="noopener">'+(p[4]?"Open via DOI":"Search for this source")+"</a>","card");art.style.setProperty("--c","var(--c"+dc+")");l.append(art)});
+$("count").textContent=hit.length+" of "+P.length+" sources. D1 to D6 are the six domains in order."}
+["q","th","dm"].forEach(i=>$(i).addEventListener("input",renderLib));
+function renderAll(){renderStart();renderCheck();renderComp()}
+renderAll();renderLib();
+const h=location.hash.slice(1);show(TABS.some(t=>t[0]===h)?h:"start");
+</script></body></html>
